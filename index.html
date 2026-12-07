@@ -1183,11 +1183,12 @@ Promise.all([
 </script>
 <!-- ══ MÚSICA NAVIDEÑA (bloque independiente: borrar este bloque en enero) ══ -->
 <script>
-/* Villancicos tradicionales (dominio público) sintetizados con Web Audio. Siempre activa: sin control para apagarla.
-   Los navegadores exigen un gesto del usuario para sonar, así que arranca con el primer toque, clic o tecla. */
+/* Villancicos tradicionales (dominio público) sintetizados con Web Audio. Siempre activa y sigue sonando
+   aunque se minimice la ventana o se cambie de pestaña. Los navegadores exigen un gesto del usuario para
+   empezar a sonar, así que arranca con el primer toque, clic o tecla. */
 (function(){
   var AC=window.AudioContext||window.webkitAudioContext; if(!AC)return;
-  var ctx=null,master=null,playing=false,timer=0,songIdx=0;
+  var ctx=null,master=null,started=false,nextT=0,songIdx=0,sched=0;
   var N={C4:261.63,D4:293.66,E4:329.63,F4:349.23,'F#4':369.99,G4:392,A4:440,B4:493.88,C5:523.25,D5:587.33,E5:659.25,G5:783.99};
   function s(str){return str.split(' ').map(function(x){var a=x.split(':');return [a[0],parseFloat(a[1])]})}
   var SONGS=[
@@ -1204,29 +1205,36 @@ Promise.all([
     o.connect(g);o2.connect(g2);g2.connect(g);g.connect(master);
     o.start(t);o2.start(t);o.stop(t+dur*1.6+.2);o2.stop(t+dur*1.6+.2);
   }
-  function playSong(){
-    if(!playing)return;
-    var sg=SONGS[songIdx%SONGS.length];songIdx++;
-    var spb=60/sg.bpm,t=ctx.currentTime+.15,total=0;
-    sg.notes.forEach(function(n){bell(t+total*spb,N[n[0]],n[1]*spb,.22);total+=n[1]});
-    timer=setTimeout(playSong,(total*spb+2.2)*1000);
-  }
-  function begin(){
-    if(!ctx){ctx=new AC();master=ctx.createGain();master.gain.value=.55;master.connect(ctx.destination)}
-    if(ctx.state==='suspended')ctx.resume();
-    if(!playing){playing=true;clearTimeout(timer);playSong()}
+  var AHEAD=90; // segundos de música programados por adelantado: no depende de timers (que el navegador frena en segundo plano)
+  function fill(){
+    if(!ctx)return;
+    if(nextT<ctx.currentTime)nextT=ctx.currentTime+.15;
+    while(nextT<ctx.currentTime+AHEAD){
+      var sg=SONGS[songIdx%SONGS.length];songIdx++;
+      var spb=60/sg.bpm,total=0;
+      sg.notes.forEach(function(n){bell(nextT+total*spb,N[n[0]],n[1]*spb,.22);total+=n[1]});
+      nextT+=total*spb+2.2;
+    }
   }
   var evs=['pointerdown','touchstart','click','keydown'];
+  function arm(){evs.forEach(function(e){addEventListener(e,onGesture,true)})}
+  function disarm(){evs.forEach(function(e){removeEventListener(e,onGesture,true)})}
+  function begin(){
+    if(!ctx){
+      ctx=new AC();master=ctx.createGain();master.gain.value=.55;master.connect(ctx.destination);
+      ctx.onstatechange=function(){ if(ctx&&ctx.state!=='running'){arm()} };
+    }
+    if(ctx.state==='suspended')ctx.resume();
+    if(!started){started=true;fill();sched=setInterval(fill,4000)}
+  }
   function onGesture(){
     try{begin()}catch(e){return}
-    if(ctx&&ctx.state==='running'){evs.forEach(function(e){removeEventListener(e,onGesture,true)})}
+    if(ctx&&ctx.state==='running')disarm();
   }
-  evs.forEach(function(e){addEventListener(e,onGesture,true)});
-  try{begin();if(ctx&&ctx.state==='running')evs.forEach(function(e){removeEventListener(e,onGesture,true)})}catch(e){}
-  document.addEventListener('visibilitychange',function(){
-    if(!ctx)return;
-    if(document.hidden){ctx.suspend()}else{ctx.resume()}
-  });
+  arm();
+  try{begin();if(ctx&&ctx.state==='running')disarm()}catch(e){}
+  /* al volver a la pestaña, solo se reanuda si el navegador la había frenado; nunca se pausa a propósito */
+  document.addEventListener('visibilitychange',function(){ if(ctx&&ctx.state!=='running')ctx.resume() });
 })();
 </script>
 <!-- ══ FIN MÚSICA ══ -->
