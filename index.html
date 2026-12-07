@@ -607,7 +607,7 @@ body{
 .empty-state-icon{filter:hue-rotate(0deg)}
 .footer::before{content:"";display:block;width:22px;height:26px;margin:0 auto 6px;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 52%22%3E%3Crect x=%2217%22 y=%2242%22 width=%226%22 height=%229%22 fill=%22%237a4a24%22/%3E%3Cpolygon points=%2220,8 33,26 7,26%22 fill=%22%232E8B57%22/%3E%3Cpolygon points=%2220,17 36,37 4,37%22 fill=%22%231f6b42%22/%3E%3Cpolygon points=%2220,26 39,45 1,45%22 fill=%22%232E8B57%22/%3E%3Cpolygon points=%2220,0 22.4,5.6 28.4,5.8 23.6,9.4 25.4,15.2 20,11.8 14.6,15.2 16.4,9.4 11.6,5.8 17.6,5.6%22 fill=%22%23F4C542%22/%3E%3Ccircle cx=%2217%22 cy=%2224%22 r=%222%22 fill=%22%23E53935%22/%3E%3Ccircle cx=%2226%22 cy=%2233%22 r=%222%22 fill=%22%23FFD54F%22/%3E%3Ccircle cx=%2212%22 cy=%2240%22 r=%222%22 fill=%22%23E53935%22/%3E%3Ccircle cx=%2229%22 cy=%2242%22 r=%222%22 fill=%22%23fff%22/%3E%3C/svg%3E") center/contain no-repeat;opacity:.8}
 /* nieve muy leve */
-#xmas-snow{position:fixed;inset:0;pointer-events:none;z-index:90;opacity:.9}
+#xmas-snow{position:fixed;inset:0;pointer-events:none;z-index:90;opacity:1}
 @media (prefers-reduced-motion:reduce){#xmas-snow{display:none}}
 html,body{overflow-x:hidden}
 .xmas-lights{position:absolute;left:0;right:0;top:100%;height:30px;pointer-events:none;overflow:hidden;z-index:101}
@@ -1110,10 +1110,10 @@ Promise.all([
   size();addEventListener('resize',size);
   for(var i=0;i<60;i++)f.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.4,v:.5+Math.random()*.9,d:Math.random()*6});
   (function loop(){
-    g.clearRect(0,0,W,H);g.fillStyle='rgba(255,255,255,.95)';g.shadowColor='rgba(120,130,140,.45)';g.shadowBlur=3;
+    g.clearRect(0,0,W,H);g.fillStyle='#ffffff';g.strokeStyle='#7fa6c9';g.lineWidth=1.2;g.shadowColor='rgba(70,110,150,.55)';g.shadowBlur=4;
     f.forEach(function(p){p.y+=p.v;p.d+=.012;p.x+=Math.sin(p.d)*.4;
       if(p.y>H+5){p.y=-5;p.x=Math.random()*W}
-      g.beginPath();g.arc(p.x,p.y,p.r,0,6.283);g.fill();});
+      g.beginPath();g.arc(p.x,p.y,p.r+.6,0,6.283);g.fill();g.stroke();});
     requestAnimationFrame(loop);
   })();
 })();
@@ -1135,5 +1135,85 @@ Promise.all([
   h.appendChild(box);
 })();
 </script>
+<!-- ══ MÚSICA NAVIDEÑA (bloque independiente: borrar este bloque en enero) ══ -->
+<style>
+#xm-btn{position:fixed;right:16px;bottom:16px;z-index:300;width:46px;height:46px;border-radius:50%;border:2px solid #fff;
+  background:var(--orange);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 14px rgba(0,0,0,.28);transition:transform .15s,background .15s;padding:0}
+#xm-btn:hover{background:var(--orange-dark);transform:scale(1.06)}
+#xm-btn svg{width:22px;height:22px}
+#xm-btn .off{display:block}#xm-btn .on{display:none}
+#xm-btn.playing .off{display:none}#xm-btn.playing .on{display:block}
+#xm-btn.playing{animation:xmPulse 2.4s ease-in-out infinite}
+@keyframes xmPulse{0%,100%{box-shadow:0 4px 14px rgba(0,0,0,.28),0 0 0 0 rgba(224,89,42,.5)}50%{box-shadow:0 4px 14px rgba(0,0,0,.28),0 0 0 10px rgba(224,89,42,0)}}
+#xm-tip{position:fixed;right:70px;bottom:24px;z-index:300;background:#fff;color:var(--gray-700,#555);font:600 .7rem "IBM Plex Sans",sans-serif;
+  padding:7px 11px;border-radius:6px;box-shadow:0 3px 12px rgba(0,0,0,.18);opacity:0;pointer-events:none;transition:opacity .25s;white-space:nowrap}
+#xm-tip.show{opacity:1}
+@media (prefers-reduced-motion:reduce){#xm-btn.playing{animation:none}}
+</style>
+<button id="xm-btn" type="button" aria-label="Activar música navideña" title="Música navideña">
+  <svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.8" fill="currentColor"/><circle cx="16.5" cy="16" r="2.8" fill="currentColor"/><path d="M3 3l18 18" stroke-width="2.2"/></svg>
+  <svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.8" fill="currentColor"/><circle cx="16.5" cy="16" r="2.8" fill="currentColor"/></svg>
+</button>
+<div id="xm-tip">🎵 Música navideña</div>
+<script>
+/* Villancicos tradicionales (dominio público) sintetizados con Web Audio: sin archivos de audio. */
+(function(){
+  var btn=document.getElementById('xm-btn'),tip=document.getElementById('xm-tip');
+  var AC=window.AudioContext||window.webkitAudioContext; if(!btn||!AC){if(btn)btn.style.display='none';return}
+  var KEY='abelson_xmas_music', ctx=null, master=null, playing=false, timer=0, songIdx=0;
+  var N={C4:261.63,D4:293.66,E4:329.63,F4:349.23,'F#4':369.99,G4:392,A4:440,B4:493.88,C5:523.25,D5:587.33,E5:659.25,G5:783.99};
+  function s(str){return str.split(' ').map(function(x){var a=x.split(':');return [a[0],parseFloat(a[1])]})}
+  var SONGS=[
+   {bpm:132,notes:s('E4:1 E4:1 E4:2 E4:1 E4:1 E4:2 E4:1 G4:1 C4:1.5 D4:.5 E4:4 F4:1 F4:1 F4:1.5 F4:.5 F4:1 E4:1 E4:1 E4:.5 E4:.5 E4:1 D4:1 D4:1 E4:1 D4:2 G4:2')},
+   {bpm:120,notes:s('D4:1 G4:1 G4:.5 A4:.5 G4:.5 F#4:.5 E4:1 E4:1 E4:1 A4:1 A4:.5 B4:.5 A4:.5 G4:.5 F#4:1 D4:1 D4:1 B4:1 B4:.5 C5:.5 B4:.5 A4:.5 G4:1 E4:1 D4:.5 D4:.5 E4:1 A4:1 F#4:1 G4:3')},
+   {bpm:126,notes:s('D5:1.5 C5:.5 B4:1 A4:1 G4:1 A4:1 B4:1 G4:1 A4:.5 B4:.5 C5:.5 A4:.5 B4:1.5 A4:.5 G4:1 F#4:1 G4:2')}
+  ];
+  function bell(t,f,dur,vol){
+    var o=ctx.createOscillator(),o2=ctx.createOscillator(),g=ctx.createGain();
+    o.type='triangle';o.frequency.value=f;o2.type='sine';o2.frequency.value=f*2.01;
+    var g2=ctx.createGain();g2.gain.value=.25;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.012);
+    g.gain.exponentialRampToValueAtTime(.0008,t+Math.max(.5,dur*1.6));
+    o.connect(g);o2.connect(g2);g2.connect(g);g.connect(master);
+    o.start(t);o2.start(t);o.stop(t+dur*1.6+.2);o2.stop(t+dur*1.6+.2);
+  }
+  function playSong(){
+    if(!playing)return;
+    var sg=SONGS[songIdx%SONGS.length];songIdx++;
+    var spb=60/sg.bpm,t=ctx.currentTime+.15,total=0;
+    sg.notes.forEach(function(n){bell(t+total*spb,N[n[0]],n[1]*spb,.22);total+=n[1]});
+    timer=setTimeout(playSong,(total*spb+2.2)*1000);
+  }
+  function showTip(m){tip.textContent=m;tip.classList.add('show');setTimeout(function(){tip.classList.remove('show')},1800)}
+  function start(){
+    if(!ctx){ctx=new AC();master=ctx.createGain();master.gain.value=.55;master.connect(ctx.destination)}
+    if(ctx.state==='suspended')ctx.resume();
+    playing=true;btn.classList.add('playing');btn.setAttribute('aria-label','Silenciar música navideña');
+    clearTimeout(timer);playSong();showTip('🎵 Música activada');
+    try{localStorage.setItem(KEY,'1')}catch(e){}
+  }
+  function stop(){
+    playing=false;clearTimeout(timer);btn.classList.remove('playing');btn.setAttribute('aria-label','Activar música navideña');
+    if(ctx){master.gain.setTargetAtTime(0,ctx.currentTime,.05);setTimeout(function(){try{ctx.close()}catch(e){}ctx=null},400)}
+    showTip('Música silenciada');
+    try{localStorage.setItem(KEY,'0')}catch(e){}
+  }
+  btn.addEventListener('click',function(){playing?stop():start()});
+  document.addEventListener('visibilitychange',function(){
+    if(!ctx||!playing)return;
+    if(document.hidden){ctx.suspend()}else{ctx.resume()}
+  });
+  /* los navegadores bloquean el audio hasta que haya un toque: si ya la había activado, arranca con el primer toque */
+  var pref='0';try{pref=localStorage.getItem(KEY)||'0'}catch(e){}
+  if(pref==='1'){
+    var first=function(e){if(btn.contains(e.target))return;removeEventListener('pointerdown',first,true);removeEventListener('keydown',first,true);if(!playing)start()};
+    addEventListener('pointerdown',first,true);addEventListener('keydown',first,true);
+    showTip('Tocá la pantalla para activar la música');
+  }else{setTimeout(function(){showTip('🎵 Música navideña')},1500)}
+  window.xmasMusic={start:start,stop:stop,songs:SONGS.length};
+})();
+</script>
+<!-- ══ FIN MÚSICA ══ -->
 </body>
 </html>
