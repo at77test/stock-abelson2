@@ -1230,5 +1230,59 @@ Promise.all([
 })();
 </script>
 <!-- ══ FIN MÚSICA ══ -->
+<!-- ══ INICIO ANIMACIÓN NÚMEROS (bloque independiente: borrar este bloque en enero) ══ -->
+<style>
+.cell-value{font-variant-numeric:tabular-nums}
+@keyframes xaPop{0%{opacity:0;transform:scale(.6)}55%{opacity:1;transform:scale(1.2)}78%{transform:scale(.95)}100%{opacity:1;transform:scale(1)}}
+@keyframes xaFall{0%{opacity:0;transform:translateY(-38px) rotate(-10deg)}50%{opacity:1;transform:translateY(0) rotate(2deg)}66%{transform:translateY(-9px)}82%{transform:translateY(0)}91%{transform:translateY(-3px)}100%{opacity:1;transform:translateY(0) rotate(0)}}
+@keyframes xaFrostIn{0%{opacity:0;transform:scale(1.25)}55%{opacity:1}100%{opacity:1;transform:scale(1)}}
+@keyframes xaIcicle{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes xaShake{0%{opacity:0;transform:scale(1.35)}25%{opacity:1;transform:translateX(-6px)}40%{transform:translateX(6px)}55%{transform:translateX(-4px)}70%{transform:translateX(3px)}85%{transform:translateX(-1px)}100%{opacity:1;transform:none}}
+@keyframes xaBurst{0%{opacity:.9;transform:scale(.3)}100%{opacity:0;transform:scale(1.9)}}
+.cv-ok.xa{animation:xaPop .8s cubic-bezier(.2,.8,.3,1) var(--xd,0s) both,xShine 3.6s linear infinite}
+.cv-low.xa{animation:xaFall .85s cubic-bezier(.3,.7,.4,1) var(--xd,0s) both,xCandy 2.4s linear infinite}
+.cv-zero.xa{animation:xaFrostIn .75s ease-out var(--xd,0s) both,xFrost 3.2s ease-in-out infinite}
+.cv-neg.xa{animation:xaShake .7s ease-out var(--xd,0s) both,xEmber 1.6s ease-in-out infinite}
+.cv-zero.xa::after{transform-origin:top center;animation:xaIcicle .55s ease-out calc(var(--xd,0s) + .45s) both}
+.cv-ok.xa::before{content:"";position:absolute;left:50%;top:50%;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,215,90,.85) 0%,rgba(255,215,90,.25) 45%,transparent 70%);
+  -webkit-text-fill-color:initial;opacity:0;animation:xaBurst .7s ease-out calc(var(--xd,0s) + .35s) both}
+</style>
+<script>
+(function(){
+  var box=document.getElementById('results-uni'); if(!box||!window.MutationObserver)return;
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches; if(reduce)return;
+  function ease(t){return 1-Math.pow(1-t,3)}
+  function count(el,to,delay,dur){
+    el.textContent='0';
+    setTimeout(function(){
+      var t0=null;
+      requestAnimationFrame(function step(ts){
+        if(t0===null)t0=ts;
+        var p=Math.min(1,(ts-t0)/dur);
+        el.textContent=String(Math.round(to*ease(p)));
+        if(p<1)requestAnimationFrame(step);else el.textContent=String(to);
+      });
+    },delay);
+  }
+  function run(){
+    var cells=box.querySelectorAll('.cell-value:not([data-xa])'),i=0;
+    cells.forEach(function(el){
+      el.setAttribute('data-xa','1');
+      var suc=Math.floor(i/2),j=i%2,delay=suc*100+j*120; i++;
+      var txt=el.textContent.trim();
+      el.style.minWidth=el.getBoundingClientRect().width+'px';   // el ancho no "baila" mientras cuenta
+      el.style.setProperty('--xd',(delay/1000)+'s');
+      el.classList.add('xa');
+      if(el.classList.contains('cv-ok')&&/^\d+$/.test(txt)){
+        var n=parseInt(txt,10); if(n>0)count(el,n,delay+60,650);
+      }
+    });
+  }
+  new MutationObserver(function(){run()}).observe(box,{childList:true,subtree:true});
+  run();
+})();
+</script>
+<!-- ══ FIN ANIMACIÓN NÚMEROS ══ -->
 </body>
 </html>
