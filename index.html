@@ -584,6 +584,40 @@ body{
   font-weight:600;
   text-align:right;
 }
+
+/* ══ TEMA NAVIDEÑO v3 · sutil (solo visual) ══ */
+:root{--xmas-green:#1E6B3C;--xmas-gold:#D9A441}
+.site-header{border-bottom-color:var(--orange)}
+.site-header::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:3px;
+  background:repeating-linear-gradient(90deg,var(--orange) 0 18px,#fff 18px 22px,var(--xmas-green) 22px 40px,#fff 40px 44px)}
+.site-header-inner{position:relative}
+.site-header-inner::before{content:"";position:absolute;left:12px;top:-4px;width:26px;height:24px;transform:rotate(-14deg);
+  background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 48 44%22%3E%3Cpath d=%22M6 34 C8 14 22 6 40 6 C34 12 36 24 40 34 Z%22 fill=%22%23D32F2F%22/%3E%3Cpath d=%22M6 34 C8 14 22 6 40 6 C34 12 36 24 40 34 Z%22 fill=%22none%22 stroke=%22%239e1d1d%22 stroke-width=%221%22/%3E%3Crect x=%222%22 y=%2232%22 width=%2236%22 height=%229%22 rx=%224.5%22 fill=%22%23fff%22/%3E%3Ccircle cx=%2241%22 cy=%229%22 r=%225%22 fill=%22%23fff%22/%3E%3C/svg%3E") center/contain no-repeat;z-index:3}
+.search-card-header{background:linear-gradient(90deg,var(--orange) 0%,var(--orange) 70%,var(--xmas-green) 100%)}
+.search-card-title::after{content:"";display:inline-block;width:16px;height:15px;margin-left:8px;vertical-align:-2px;
+  background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 48 44%22%3E%3Cpath d=%22M6 34 C8 14 22 6 40 6 C34 12 36 24 40 34 Z%22 fill=%22%23D32F2F%22/%3E%3Cpath d=%22M6 34 C8 14 22 6 40 6 C34 12 36 24 40 34 Z%22 fill=%22none%22 stroke=%22%239e1d1d%22 stroke-width=%221%22/%3E%3Crect x=%222%22 y=%2232%22 width=%2236%22 height=%229%22 rx=%224.5%22 fill=%22%23fff%22/%3E%3Ccircle cx=%2241%22 cy=%229%22 r=%225%22 fill=%22%23fff%22/%3E%3C/svg%3E") center/contain no-repeat;opacity:.95}
+/* indicadores: solo un iconito */
+.res-tag{display:inline-flex;align-items:center;gap:5px}
+.res-tag::before{content:"";width:13px;height:13px;flex:none;background:center/contain no-repeat}
+.tag-ok::before{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 52%22%3E%3Crect x=%2217%22 y=%2242%22 width=%226%22 height=%229%22 fill=%22%237a4a24%22/%3E%3Cpolygon points=%2220,8 33,26 7,26%22 fill=%22%232E8B57%22/%3E%3Cpolygon points=%2220,17 36,37 4,37%22 fill=%22%231f6b42%22/%3E%3Cpolygon points=%2220,26 39,45 1,45%22 fill=%22%232E8B57%22/%3E%3Cpolygon points=%2220,0 22.4,5.6 28.4,5.8 23.6,9.4 25.4,15.2 20,11.8 14.6,15.2 16.4,9.4 11.6,5.8 17.6,5.6%22 fill=%22%23F4C542%22/%3E%3Ccircle cx=%2217%22 cy=%2224%22 r=%222%22 fill=%22%23E53935%22/%3E%3Ccircle cx=%2226%22 cy=%2233%22 r=%222%22 fill=%22%23FFD54F%22/%3E%3Ccircle cx=%2212%22 cy=%2240%22 r=%222%22 fill=%22%23E53935%22/%3E%3Ccircle cx=%2229%22 cy=%2242%22 r=%222%22 fill=%22%23fff%22/%3E%3C/svg%3E")}
+.tag-low::before{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 48 44%22%3E%3Cpath d=%22M6 34 C8 14 22 6 40 6 C34 12 36 24 40 34 Z%22 fill=%22%23D32F2F%22/%3E%3Cpath d=%22M6 34 C8 14 22 6 40 6 C34 12 36 24 40 34 Z%22 fill=%22none%22 stroke=%22%239e1d1d%22 stroke-width=%221%22/%3E%3Crect x=%222%22 y=%2232%22 width=%2236%22 height=%229%22 rx=%224.5%22 fill=%22%23fff%22/%3E%3Ccircle cx=%2241%22 cy=%229%22 r=%225%22 fill=%22%23fff%22/%3E%3C/svg%3E")}
+.tag-zero::before{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%235aa9d6%22 stroke-width=%222%22 stroke-linecap=%22round%22%3E%3Cpath d=%22M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5%22/%3E%3C/svg%3E")}
+.tag-neg::before{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Crect x=%223%22 y=%2210%22 width=%2218%22 height=%2211%22 rx=%221.5%22 fill=%22%23D32F2F%22/%3E%3Crect x=%222%22 y=%227%22 width=%2220%22 height=%224.5%22 rx=%221%22 fill=%22%23E85A5A%22/%3E%3Crect x=%2210.5%22 y=%227%22 width=%223%22 height=%2214%22 fill=%22%23F4C542%22/%3E%3Cpath d=%22M12 7C9 2 5 4 8 7M12 7c3-5 7-3 4 0%22 fill=%22none%22 stroke=%22%23F4C542%22 stroke-width=%222%22/%3E%3C/svg%3E")}
+.res-product-header{border-bottom-color:#e6d6c8}
+.empty-state-icon{filter:hue-rotate(0deg)}
+.footer::before{content:"";display:block;width:22px;height:26px;margin:0 auto 6px;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 52%22%3E%3Crect x=%2217%22 y=%2242%22 width=%226%22 height=%229%22 fill=%22%237a4a24%22/%3E%3Cpolygon points=%2220,8 33,26 7,26%22 fill=%22%232E8B57%22/%3E%3Cpolygon points=%2220,17 36,37 4,37%22 fill=%22%231f6b42%22/%3E%3Cpolygon points=%2220,26 39,45 1,45%22 fill=%22%232E8B57%22/%3E%3Cpolygon points=%2220,0 22.4,5.6 28.4,5.8 23.6,9.4 25.4,15.2 20,11.8 14.6,15.2 16.4,9.4 11.6,5.8 17.6,5.6%22 fill=%22%23F4C542%22/%3E%3Ccircle cx=%2217%22 cy=%2224%22 r=%222%22 fill=%22%23E53935%22/%3E%3Ccircle cx=%2226%22 cy=%2233%22 r=%222%22 fill=%22%23FFD54F%22/%3E%3Ccircle cx=%2212%22 cy=%2240%22 r=%222%22 fill=%22%23E53935%22/%3E%3Ccircle cx=%2229%22 cy=%2242%22 r=%222%22 fill=%22%23fff%22/%3E%3C/svg%3E") center/contain no-repeat;opacity:.8}
+/* nieve muy leve */
+#xmas-snow{position:fixed;inset:0;pointer-events:none;z-index:90;opacity:.9}
+@media (prefers-reduced-motion:reduce){#xmas-snow{display:none}}
+html,body{overflow-x:hidden}
+.xmas-lights{position:absolute;left:0;right:0;top:100%;height:30px;pointer-events:none;overflow:hidden;z-index:101}
+.xmas-lights::before{content:"";position:absolute;left:-5%;right:-5%;top:-14px;height:26px;border-bottom:2px solid #3b3b3b;border-radius:0 0 50% 50%/0 0 100% 100%}
+.xmas-lights span{position:absolute;top:2px;width:9px;height:13px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;
+  animation:twinkle 1.6s ease-in-out infinite;box-shadow:0 0 8px 2px currentColor}
+.xmas-lights span::before{content:"";position:absolute;left:2px;top:-4px;width:5px;height:5px;background:#3b3b3b;border-radius:1px}
+@keyframes twinkle{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.88)}}
+@media (prefers-reduced-motion:reduce){.xmas-lights span{animation:none}}
+
 </style>
 </head>
 <body>
@@ -1066,6 +1100,40 @@ Promise.all([
   var ov=document.getElementById('loading-overlay');
   ov.innerHTML='<div style="font-family:IBM Plex Sans,sans-serif;text-align:center;padding:24px;color:#c0392b;font-size:.9rem;">Error al cargar el stock.<br>Verificá la conexión e intentá de nuevo.<br><br><button onclick="location.reload()" style="background:#E0592A;color:#fff;border:none;padding:8px 20px;border-radius:4px;cursor:pointer;font-size:.85rem;">Reintentar</button></div>';
 });
+</script>
+<script>
+(function(){
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  var c=document.createElement('canvas');c.id='xmas-snow';document.body.appendChild(c);
+  var g=c.getContext('2d'),W,H,f=[];
+  function size(){W=c.width=innerWidth;H=c.height=innerHeight}
+  size();addEventListener('resize',size);
+  for(var i=0;i<60;i++)f.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.4,v:.5+Math.random()*.9,d:Math.random()*6});
+  (function loop(){
+    g.clearRect(0,0,W,H);g.fillStyle='rgba(255,255,255,.95)';g.shadowColor='rgba(120,130,140,.45)';g.shadowBlur=3;
+    f.forEach(function(p){p.y+=p.v;p.d+=.012;p.x+=Math.sin(p.d)*.4;
+      if(p.y>H+5){p.y=-5;p.x=Math.random()*W}
+      g.beginPath();g.arc(p.x,p.y,p.r,0,6.283);g.fill();});
+    requestAnimationFrame(loop);
+  })();
+})();
+</script>
+<script>
+(function(){
+  var h=document.querySelector('.site-header');if(!h)return;
+  var box=document.createElement('div');box.className='xmas-lights';
+  var cols=['#e53935','#fbc02d','#43a047','#1e88e5'];
+  var n=Math.ceil(window.innerWidth/38);
+  for(var i=0;i<n;i++){
+    var s=document.createElement('span');
+    s.style.left=(i*38+10)+'px';
+    s.style.top=(6+Math.abs(Math.sin(i*Math.PI/2))*6)+'px';
+    s.style.color=s.style.background=cols[i%4];
+    s.style.animationDelay=(i%4)*.4+'s';
+    box.appendChild(s);
+  }
+  h.appendChild(box);
+})();
 </script>
 </body>
 </html>
