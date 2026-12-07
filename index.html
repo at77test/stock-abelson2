@@ -1136,32 +1136,12 @@ Promise.all([
 })();
 </script>
 <!-- ══ MÚSICA NAVIDEÑA (bloque independiente: borrar este bloque en enero) ══ -->
-<style>
-#xm-btn{position:fixed;right:16px;bottom:16px;z-index:300;width:46px;height:46px;border-radius:50%;border:2px solid #fff;
-  background:var(--orange);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;
-  box-shadow:0 4px 14px rgba(0,0,0,.28);transition:transform .15s,background .15s;padding:0}
-#xm-btn:hover{background:var(--orange-dark);transform:scale(1.06)}
-#xm-btn svg{width:22px;height:22px}
-#xm-btn .off{display:block}#xm-btn .on{display:none}
-#xm-btn.playing .off{display:none}#xm-btn.playing .on{display:block}
-#xm-btn.playing{animation:xmPulse 2.4s ease-in-out infinite}
-@keyframes xmPulse{0%,100%{box-shadow:0 4px 14px rgba(0,0,0,.28),0 0 0 0 rgba(224,89,42,.5)}50%{box-shadow:0 4px 14px rgba(0,0,0,.28),0 0 0 10px rgba(224,89,42,0)}}
-#xm-tip{position:fixed;right:70px;bottom:24px;z-index:300;background:#fff;color:var(--gray-700,#555);font:600 .7rem "IBM Plex Sans",sans-serif;
-  padding:7px 11px;border-radius:6px;box-shadow:0 3px 12px rgba(0,0,0,.18);opacity:0;pointer-events:none;transition:opacity .25s;white-space:nowrap}
-#xm-tip.show{opacity:1}
-@media (prefers-reduced-motion:reduce){#xm-btn.playing{animation:none}}
-</style>
-<button id="xm-btn" type="button" aria-label="Activar música navideña" title="Música navideña">
-  <svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.8" fill="currentColor"/><circle cx="16.5" cy="16" r="2.8" fill="currentColor"/><path d="M3 3l18 18" stroke-width="2.2"/></svg>
-  <svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.8" fill="currentColor"/><circle cx="16.5" cy="16" r="2.8" fill="currentColor"/></svg>
-</button>
-<div id="xm-tip">🎵 Música navideña</div>
 <script>
-/* Villancicos tradicionales (dominio público) sintetizados con Web Audio: sin archivos de audio. */
+/* Villancicos tradicionales (dominio público) sintetizados con Web Audio. Siempre activa: sin control para apagarla.
+   Los navegadores exigen un gesto del usuario para sonar, así que arranca con el primer toque, clic o tecla. */
 (function(){
-  var btn=document.getElementById('xm-btn'),tip=document.getElementById('xm-tip');
-  var AC=window.AudioContext||window.webkitAudioContext; if(!btn||!AC){if(btn)btn.style.display='none';return}
-  var KEY='abelson_xmas_music', ctx=null, master=null, playing=false, timer=0, songIdx=0;
+  var AC=window.AudioContext||window.webkitAudioContext; if(!AC)return;
+  var ctx=null,master=null,playing=false,timer=0,songIdx=0;
   var N={C4:261.63,D4:293.66,E4:329.63,F4:349.23,'F#4':369.99,G4:392,A4:440,B4:493.88,C5:523.25,D5:587.33,E5:659.25,G5:783.99};
   function s(str){return str.split(' ').map(function(x){var a=x.split(':');return [a[0],parseFloat(a[1])]})}
   var SONGS=[
@@ -1185,33 +1165,22 @@ Promise.all([
     sg.notes.forEach(function(n){bell(t+total*spb,N[n[0]],n[1]*spb,.22);total+=n[1]});
     timer=setTimeout(playSong,(total*spb+2.2)*1000);
   }
-  function showTip(m){tip.textContent=m;tip.classList.add('show');setTimeout(function(){tip.classList.remove('show')},1800)}
-  function start(){
+  function begin(){
     if(!ctx){ctx=new AC();master=ctx.createGain();master.gain.value=.55;master.connect(ctx.destination)}
     if(ctx.state==='suspended')ctx.resume();
-    playing=true;btn.classList.add('playing');btn.setAttribute('aria-label','Silenciar música navideña');
-    clearTimeout(timer);playSong();showTip('🎵 Música activada');
-    try{localStorage.setItem(KEY,'1')}catch(e){}
+    if(!playing){playing=true;clearTimeout(timer);playSong()}
   }
-  function stop(){
-    playing=false;clearTimeout(timer);btn.classList.remove('playing');btn.setAttribute('aria-label','Activar música navideña');
-    if(ctx){master.gain.setTargetAtTime(0,ctx.currentTime,.05);setTimeout(function(){try{ctx.close()}catch(e){}ctx=null},400)}
-    showTip('Música silenciada');
-    try{localStorage.setItem(KEY,'0')}catch(e){}
+  var evs=['pointerdown','touchstart','click','keydown'];
+  function onGesture(){
+    try{begin()}catch(e){return}
+    if(ctx&&ctx.state==='running'){evs.forEach(function(e){removeEventListener(e,onGesture,true)})}
   }
-  btn.addEventListener('click',function(){playing?stop():start()});
+  evs.forEach(function(e){addEventListener(e,onGesture,true)});
+  try{begin();if(ctx&&ctx.state==='running')evs.forEach(function(e){removeEventListener(e,onGesture,true)})}catch(e){}
   document.addEventListener('visibilitychange',function(){
-    if(!ctx||!playing)return;
+    if(!ctx)return;
     if(document.hidden){ctx.suspend()}else{ctx.resume()}
   });
-  /* los navegadores bloquean el audio hasta que haya un toque: si ya la había activado, arranca con el primer toque */
-  var pref='0';try{pref=localStorage.getItem(KEY)||'0'}catch(e){}
-  if(pref==='1'){
-    var first=function(e){if(btn.contains(e.target))return;removeEventListener('pointerdown',first,true);removeEventListener('keydown',first,true);if(!playing)start()};
-    addEventListener('pointerdown',first,true);addEventListener('keydown',first,true);
-    showTip('Tocá la pantalla para activar la música');
-  }else{setTimeout(function(){showTip('🎵 Música navideña')},1500)}
-  window.xmasMusic={start:start,stop:stop,songs:SONGS.length};
 })();
 </script>
 <!-- ══ FIN MÚSICA ══ -->
