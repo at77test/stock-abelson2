@@ -1343,7 +1343,37 @@ var box=wrap.lastChild,cv=wrap.firstChild,x=cv.getContext('2d'),q=function(c){re
 var rein=q('.rein'),sl=q('.sleigh'),hat=q('.hat'),deers=[].map.call(box.querySelectorAll('.deer'),function(e){return{e:e,i:+e.dataset.i,x:+e.dataset.x,l:[].slice.call(e.querySelectorAll('.leg'))}});
 var W,H,w,t=1.2,last=0,parts=[],acc=0,id=0,boom=null;
 var hit=document.createElement('div');hit.className='hit';box.appendChild(hit);
+var xnCtx=null;
+function boomSound(){
+ try{
+  var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  var c=xnCtx||(xnCtx=new AC());if(c.state==='suspended')c.resume();
+  var t0=c.currentTime+.01,sr=c.sampleRate,i;
+  var comp=c.createDynamicsCompressor(),out=c.createGain();out.gain.value=.9;out.connect(comp);comp.connect(c.destination);
+  function noise(len){var b=c.createBuffer(1,Math.max(1,sr*len|0),sr),d=b.getChannelData(0);for(i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b}
+  function env(g,at,peak,dur){g.gain.setValueAtTime(0.0001,at);g.gain.exponentialRampToValueAtTime(peak,at+.008);g.gain.exponentialRampToValueAtTime(.0001,at+dur)}
+  // retumbo grave (el "bum")
+  var o=c.createOscillator(),og=c.createGain();o.type='sine';
+  o.frequency.setValueAtTime(150,t0);o.frequency.exponentialRampToValueAtTime(32,t0+.55);
+  env(og,t0,1.1,.7);o.connect(og);og.connect(out);o.start(t0);o.stop(t0+.8);
+  // cuerpo de la explosión: ruido filtrado que se va apagando
+  var n=c.createBufferSource();n.buffer=noise(1.4);
+  var lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(5000,t0);lp.frequency.exponentialRampToValueAtTime(120,t0+1.2);
+  var ng=c.createGain();env(ng,t0,.95,1.3);n.connect(lp);lp.connect(ng);ng.connect(out);n.start(t0);
+  // chasquido inicial
+  var k=c.createBufferSource();k.buffer=noise(.12);
+  var hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=1800;
+  var kg=c.createGain();env(kg,t0,.8,.09);k.connect(hp);hp.connect(kg);kg.connect(out);k.start(t0);
+  // chispitas / regalos que caen
+  for(var j=0;j<14;j++){
+   var at=t0+.12+Math.random()*.9,s=c.createBufferSource();s.buffer=noise(.04);
+   var bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=2500+Math.random()*4500;bp.Q.value=2;
+   var sg=c.createGain();env(sg,at,.12+Math.random()*.15,.05);s.connect(bp);bp.connect(sg);sg.connect(out);s.start(at);
+  }
+ }catch(e){}
+}
 function explode(px,py){
+ boomSound();
  var k=W<700?.7:1,L=[],i,an,v;
  function add(n,type,s0,s1,cols){for(i=0;i<n;i++){an=Math.random()*6.283;v=(s0+Math.random()*(s1-s0))*k;
   L.push({t:type,x:px,y:py,vx:Math.cos(an)*v,vy:Math.sin(an)*v-90*k,a:an,va:(Math.random()-.5)*16,s:Math.random(),c:cols[i%cols.length]})}}
