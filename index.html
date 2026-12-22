@@ -664,6 +664,42 @@ html,body{overflow-x:hidden}
 @keyframes twinkle{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.88)}}
 @media (prefers-reduced-motion:reduce){.xmas-lights span{animation:none}}
 
+
+/* ══ Fecha del stock, listas de resultados y outlet ══ */
+.data-date{font-family:"IBM Plex Sans",sans-serif;font-size:.74rem;color:var(--gray-700);text-align:center}
+.data-date:empty{display:none}
+.data-date.stale{background:#fdecea;color:#a61b0f;border:2px solid #c0392b;border-radius:var(--radius);padding:10px 12px;font-weight:700;font-size:.82rem}
+.ac-count{padding:8px 12px;font-size:.72rem;background:var(--orange-light);color:#333;border-bottom:1px solid var(--gray-100)}
+.list-card{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;font-family:"IBM Plex Sans",sans-serif}
+.list-head{padding:10px 12px;font-size:.76rem;font-weight:600;border-bottom:2px solid var(--orange)}
+.list-item{display:flex;gap:10px;align-items:baseline;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid var(--gray-100);padding:10px 12px;cursor:pointer;font:inherit;font-size:.76rem;color:inherit}
+.list-item:hover,.list-item:focus-visible{background:var(--orange-light)}
+.list-code{font-family:"IBM Plex Mono",monospace;font-weight:600;color:var(--orange);flex-shrink:0}
+.list-name{flex:1;overflow-wrap:anywhere}
+.list-stock{font-size:.66rem;color:var(--gray-700);white-space:nowrap}
+.list-more{display:block;width:100%;padding:11px;background:none;border:none;cursor:pointer;font:inherit;font-weight:700;font-size:.76rem;color:var(--orange)}
+.no-code{padding:26px 16px;text-align:center}
+.no-code b{display:block;font-size:.95rem;margin-bottom:6px}
+.no-code span{font-size:.76rem;color:var(--gray-700)}
+.outlet-tools{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 12px;font-family:"IBM Plex Sans",sans-serif;font-size:.76rem}
+.outlet-tools input[type=search]{flex:1;min-width:180px;padding:9px 10px;border:1px solid #ccc;border-radius:6px;font:inherit;font-size:16px}
+.outlet-tools label{display:flex;gap:6px;align-items:center;cursor:pointer}
+@media (max-width:600px){
+  .outlet-table,.outlet-table tbody,.outlet-table thead{display:block}
+  .outlet-table colgroup{display:none}
+  .outlet-table thead{position:sticky;top:0;z-index:10}
+  .outlet-table thead tr{display:flex;flex-wrap:wrap;background:var(--black)}
+  .outlet-table thead th{position:static;flex:1 1 auto;border:none}
+  .outlet-table tbody tr{display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"desc desc" "cod suc" "fis dis";gap:4px 10px;padding:10px 12px;border-bottom:1px solid var(--gray-100)}
+  .outlet-table tbody td{display:block;border:none;padding:0}
+  .outlet-desc{grid-area:desc;font-size:.82rem;font-weight:600}
+  .outlet-code{grid-area:cod}
+  .outlet-suc{grid-area:suc;text-align:right}
+  .outlet-table tbody td.outlet-num{text-align:left;font-size:.9rem}
+  .outlet-num::before{content:attr(data-label) ": ";font-family:"IBM Plex Sans",sans-serif;font-size:.66rem;font-weight:400;color:var(--gray-700)}
+  .outlet-num.fis{grid-area:fis}
+  .outlet-table tbody td.outlet-num.dis{grid-area:dis;text-align:right}
+}
 </style>
 </head>
 <body>
@@ -695,6 +731,8 @@ html,body{overflow-x:hidden}
 
   <div id="view-stock" class="view-section active">
 
+  <div class="data-date" id="date-stock" role="status"></div>
+
   <div class="search-card">
     <div class="search-card-header">
       <span class="search-card-header-icon">🔍</span>
@@ -719,7 +757,7 @@ html,body{overflow-x:hidden}
         </div>
         <button class="btn-search" onclick="doSearchUni()">Buscar</button>
       </div>
-      <div class="search-hint" id="hint-uni">Presioná Enter o el botón · se rellena con ceros automáticamente</div>
+      <div class="search-hint" id="hint-uni">Presioná Enter o Buscar · si el código está incompleto, se muestra la lista</div>
     </div>
   </div>
 
@@ -731,8 +769,6 @@ html,body{overflow-x:hidden}
   </div>
 
   <div class="footer">
-    <span id="ts"></span>
-    <span class="footer-dot">·</span>
     <span>Gaona 34099 · Escobar 36284 · Olivos 36472</span>
   </div>
 
@@ -744,6 +780,13 @@ html,body{overflow-x:hidden}
         <span class="search-card-header-icon">🏷️</span>
         <span class="search-card-title">Productos Outlet</span>
       </div>
+    </div>
+
+    <div class="data-date" id="date-outlet" role="status"></div>
+
+    <div class="list-card outlet-tools">
+      <input type="search" id="outlet-q" placeholder="Buscar en outlet (código o descripción)" autocomplete="off" oninput="renderOutletTable()">
+      <label><input type="checkbox" id="outlet-all" onchange="renderOutletTable()"> Mostrar también los sin disponible</label>
     </div>
 
     <div id="results-outlet" class="outlet-table-wrap">
@@ -798,21 +841,121 @@ function setModeUni(mode){
   document.getElementById('btn-cod-uni').classList.toggle('active',isCod);
   document.getElementById('btn-desc-uni').classList.toggle('active',!isCod);
   document.getElementById('hint-uni').textContent=isCod
-    ?'Presioná Enter o el botón · se rellena con ceros automáticamente'
-    :'Escribí parte del nombre · seleccioná de la lista';
+    ?'Presioná Enter o Buscar · si el código está incompleto, se muestra la lista'
+    :'Escribí parte del nombre y presioná Enter o Buscar';
   closeAcUni();
   document.getElementById(isCod?'input-uni':'desc-uni').focus();
 }
 
+const AC_MAX=40;
+let INDEX=[];          // un registro por código, para buscar
+let _listRows=[];
+let _listShown=0;
+
+function esc(t){return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+// sin tildes, sin diferencia entre ñ y n, en mayúsculas
+function norm(t){return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();}
+
+function buildIndex(){
+  const map=new Map();
+  for(const sid of ['gaona','escobar','olivos']){
+    for(const[k,v]of Object.entries(DB[sid])){
+      if(!k)continue;
+      let e=map.get(k);
+      if(!e){e={k:k,n:'',disp:0};map.set(k,e);}
+      if(!e.n&&v.n)e.n=v.n;
+      if(v.d>0)e.disp+=v.d;
+    }
+  }
+  INDEX=Array.from(map.values());
+  INDEX.forEach(function(e){e.nn=norm(e.n);e.short=String(parseInt(e.k,10));});
+  INDEX.sort(function(a,b){return a.k<b.k?-1:a.k>b.k?1:0;});
+}
+
+function findByCode(q){
+  const out=INDEX.filter(function(e){return e.k.startsWith(q)||e.short.startsWith(q);});
+  out.sort(function(a,b){return (b.k.startsWith(q)-a.k.startsWith(q))||(a.k<b.k?-1:1);});
+  return out;
+}
+
+// Todas las palabras tienen que estar. Orden: coincidencia de palabra completa
+// o de comienzo de palabra, nombre que empieza con lo buscado y con stock primero.
+function findByDesc(text){
+  const q=norm(text).trim();
+  if(q.length<2)return [];
+  const words=q.split(/\s+/);
+  const out=[];
+  for(const e of INDEX){
+    if(!words.every(function(w){return e.nn.includes(w)||e.k.includes(w);}))continue;
+    const name=' '+e.nn.replace(/^[*@# ]+/,'')+' ';
+    let score=0;
+    words.forEach(function(w,i){
+      if(name.includes(' '+w+' '))score+=30;
+      else if(name.includes(' '+w))score+=20;
+      else if(e.nn.includes(w))score+=5;
+      if(i===0&&name.startsWith(' '+w))score+=25;
+    });
+    if(words.length>1&&e.nn.includes(q))score+=20;
+    if(e.disp>0)score+=30;
+    out.push({e:e,score:score});
+  }
+  out.sort(function(a,b){return (b.score-a.score)||(a.e.nn.length-b.e.nn.length)||(a.e.k<b.e.k?-1:1);});
+  return out.map(function(x){return x.e;});
+}
+
+function showList(rows,title){
+  _listRows=rows;_listShown=0;
+  document.getElementById('results-uni').innerHTML=
+    '<div class="list-card"><div class="list-head">'+esc(title)+'</div><div id="list-items"></div>'
+    +'<button class="list-more" id="list-more" onclick="moreList()"></button></div>';
+  moreList();
+}
+function moreList(){
+  const next=_listRows.slice(_listShown,_listShown+AC_MAX);
+  _listShown+=next.length;
+  document.getElementById('list-items').insertAdjacentHTML('beforeend',next.map(function(e){
+    return '<button class="list-item" onclick="openCode(\''+esc(e.k)+'\')"><span class="list-code">'+esc(e.k)+'</span>'
+      +'<span class="list-name">'+esc(e.n||'Sin descripción')+'</span>'
+      +'<span class="list-stock">'+(e.disp>0?'Disp. '+e.disp:'Sin disponible')+'</span></button>';
+  }).join(''));
+  const left=_listRows.length-_listShown;
+  const more=document.getElementById('list-more');
+  more.style.display=left>0?'':'none';
+  more.textContent='Ver más ('+left+' restantes)';
+}
+function openCode(k){
+  renderUniResults(k,parseInt(k,10));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function showNotFound(title,detail){
+  document.getElementById('results-uni').innerHTML=
+    '<div class="list-card no-code"><b>'+esc(title)+'</b><span>'+esc(detail)+'</span></div>';
+}
+
+// Enter y el botón "Buscar" pasan por acá
 function doSearchUni(){
-  if(_modeUni==='desc')return;
+  if(!DB)return;
   closeAcUni();
+  if(_modeUni==='desc'){
+    const text=document.getElementById('desc-uni').value.trim();
+    if(text.length<2)return;
+    const found=findByDesc(text);
+    if(!found.length)showNotFound('Sin resultados para "'+text+'"','Probá con menos palabras o revisá cómo está escrito.');
+    else if(found.length===1)openCode(found[0].k);
+    else showList(found,found.length+' resultados para "'+text+'"');
+    return;
+  }
   const raw=document.getElementById('input-uni').value.trim();
   if(!raw)return;
-  const padded=raw.padStart(7,'0');
-  const numVal=parseInt(raw,10);
   document.getElementById('input-uni').value='';
-  renderUniResults(padded,numVal);
+  const padded=raw.padStart(7,'0');
+  const exact=INDEX.find(function(e){return e.k===padded;})
+    ||INDEX.find(function(e){return e.k===raw;});
+  if(exact){openCode(exact.k);return;}
+  const found=raw.length<7?findByCode(raw):[];
+  if(found.length)showList(found,'Código incompleto: '+found.length+(found.length===1?' artículo empieza':' artículos empiezan')+' con "'+raw+'"');
+  else showNotFound('No existe el código '+raw,'Revisá el número. Los artículos sin precio y sin stock no se publican.');
 }
 
 // Boton "Ficha tecnica": usa fichas.json (codigo -> URL) y, si el producto no
@@ -892,21 +1035,13 @@ function onCodInputUni(){
   const q=document.getElementById('input-uni').value.trim();
   const ac=document.getElementById('ac-uni');
   _acIdxUni=-1;
-  if(q.length<2){ac.innerHTML='';ac.classList.remove('open');return;}
-  const seen=new Set();
-  const results=[];
-  for(const sid of ['gaona','escobar','olivos']){
-    for(const[k,v]of Object.entries(DB[sid])){
-      if(!seen.has(k)&&(k.startsWith(q)||String(parseInt(k,10)).startsWith(q))){
-        seen.add(k);results.push({k,v});
-        if(results.length>=40)break;
-      }
-      if(results.length>=40)break;
-    }
-    if(results.length>=40)break;
-  }
-  _acResultsUni=results;
-  renderAcUni(ac,results);
+  if(q.length<2){_acResultsUni=[];ac.innerHTML='';ac.classList.remove('open');return;}
+  suggest(ac,findByCode(q));
+}
+
+function suggest(ac,found){
+  _acResultsUni=found.slice(0,AC_MAX).map(function(e){return {k:e.k,v:{n:e.n}};});
+  renderAcUni(ac,_acResultsUni,found.length);
 }
 
 function onCodKeyUni(e){
@@ -917,32 +1052,16 @@ function onCodKeyUni(e){
   else if(e.key==='Enter'){
     e.preventDefault();
     if(_acIdxUni>=0&&items[_acIdxUni])selectAcUni(_acIdxUni);
-    else if(_acResultsUni.length>0)selectAcUni(0);
     else doSearchUni();
   }else if(e.key==='Escape')closeAcUni();
 }
 
 function onDescInputUni(){
-  const q=document.getElementById('desc-uni').value.trim().toUpperCase();
+  const q=document.getElementById('desc-uni').value.trim();
   const ac=document.getElementById('ac-uni');
   _acIdxUni=-1;
-  if(q.length<2){ac.innerHTML='';ac.classList.remove('open');return;}
-  const words=q.split(/\s+/);
-  const seen=new Set();
-  const results=[];
-  for(const sid of ['gaona','escobar','olivos']){
-    for(const[k,v]of Object.entries(DB[sid])){
-      const name=(v.n||'').toUpperCase();
-      if(!seen.has(k)&&words.every(w=>name.includes(w)||k.includes(w))){
-        seen.add(k);results.push({k,v});
-        if(results.length>=40)break;
-      }
-      if(results.length>=40)break;
-    }
-    if(results.length>=40)break;
-  }
-  _acResultsUni=results;
-  renderAcUni(ac,results);
+  if(q.length<2){_acResultsUni=[];ac.innerHTML='';ac.classList.remove('open');return;}
+  suggest(ac,findByDesc(q));
 }
 
 function onDescKeyUni(e){
@@ -953,18 +1072,20 @@ function onDescKeyUni(e){
   else if(e.key==='Enter'){
     e.preventDefault();
     if(_acIdxUni>=0&&items[_acIdxUni])selectAcUni(_acIdxUni);
-    else if(_acResultsUni.length>0)selectAcUni(0);
+    else doSearchUni();
   }else if(e.key==='Escape')closeAcUni();
 }
 
-function renderAcUni(ac,results){
+function renderAcUni(ac,results,total){
   if(!results.length){
     ac.innerHTML='<div class="ac-empty">Sin resultados</div>';
     ac.classList.add('open');return;
   }
-  ac.innerHTML=results.map((r,i)=>
+  const count=total>results.length
+    ?`<div class="ac-count">Hay ${total} resultados; se ven ${results.length}. Presioná Buscar para verlos todos.</div>`:'';
+  ac.innerHTML=count+results.map((r,i)=>
     `<div class="ac-item" data-idx="${i}" onmousedown="selectAcUni(${i})">
-      <span class="ac-code">${r.k}</span><span class="ac-name">${r.v.n||''}</span>
+      <span class="ac-code">${esc(r.k)}</span><span class="ac-name">${esc(r.v.n||'')}</span>
     </div>`
   ).join('');
   ac.classList.add('open');
@@ -972,7 +1093,7 @@ function renderAcUni(ac,results){
 
 function highlightAcUni(items){
   items.forEach((el,i)=>el.classList.toggle('selected',i===_acIdxUni));
-  if(_acIdxUni>=0)items[_acIdxUni].scrollIntoView({block:'nearest'});
+  if(_acIdxUni>=0&&items[_acIdxUni])items[_acIdxUni].scrollIntoView({block:'nearest'});
 }
 
 function selectAcUni(idx){
@@ -992,7 +1113,7 @@ function closeAcUni(){
 
 document.addEventListener('click',function(e){
   const ac=document.getElementById('ac-uni');
-  if(ac&&!ac.contains(e.target))closeAcUni();
+  if(ac&&!ac.contains(e.target)&&!e.target.closest('.btn-search'))closeAcUni();
 });
 
 function toggleNavMenu(){
@@ -1083,10 +1204,18 @@ function renderOutlet(){
 
 function renderOutletTable(){
   const container=document.getElementById('results-outlet');
-  const rows=_outletRows;
+  if(!DB)return;
+  const all=document.getElementById('outlet-all').checked;
+  const words=norm(document.getElementById('outlet-q').value).trim().split(/\s+/).filter(Boolean);
+  const rows=_outletRows.filter(function(r){
+    if(!all&&!(r.d>0))return false;
+    if(!words.length)return true;
+    const t=r.codigo+' '+norm(r.nombre);
+    return words.every(function(w){return t.includes(w);});
+  });
+  document.getElementById('ts-outlet').textContent=rows.length+' artículos';
   if(!rows.length){
-    container.innerHTML='<div class="empty-state"><div class="empty-state-icon">🏷️</div><p>No hay productos de outlet cargados</p></div>';
-    document.getElementById('ts-outlet').textContent='';
+    container.innerHTML='<div class="empty-state"><div class="empty-state-icon">🏷️</div><p>No hay productos de outlet para mostrar</p></div>';
     return;
   }
   function cv(v){return v<0?'cv-neg':v===0?'cv-zero':v<=5?'cv-low':'cv-ok';}
@@ -1112,17 +1241,16 @@ function renderOutletTable(){
     tbody+='<tr>'
       +'<td class="outlet-suc">'+r.sucursal+'</td>'
       +'<td class="outlet-code">'+r.codigo+'</td>'
-      +'<td class="outlet-desc">'+r.nombre+'</td>'
-      +'<td class="outlet-num '+cv(r.s)+'">'+r.s+'</td>'
-      +'<td class="outlet-num '+cv(r.d)+'">'+r.d+'</td>'
+      +'<td class="outlet-desc">'+esc(r.nombre)+'</td>'
+      +'<td class="outlet-num fis '+cv(r.s)+'" data-label="Físico">'+r.s+'</td>'
+      +'<td class="outlet-num dis '+cv(r.d)+'" data-label="Disponible">'+r.d+'</td>'
       +'</tr>';
   }
   tbody+='</tbody>';
   container.innerHTML='<table class="outlet-table"><colgroup>'
     +'<col class="col-suc"><col class="col-cod"><col class="col-desc"><col class="col-num"><col class="col-num">'
     +'</colgroup>'+thead+tbody+'</table>';
-  const now=new Date();
-  document.getElementById('ts-outlet').textContent=rows.length+' artículos · Datos al '+now.toLocaleDateString("es-AR")+" "+now.toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"});
+
 }
 
 document.addEventListener('click',function(e){
@@ -1130,18 +1258,44 @@ document.addEventListener('click',function(e){
   if(navWrap&&!navWrap.contains(e.target))closeNavMenu();
 });
 
+// Fecha real de los datos (la escribe publicar_stock.py en fecha.json).
+// Alerta si pasaron más de 40 horas, sin contar los domingos.
+function showDataDate(info){
+  const t=info&&info.datos?new Date(info.datos):null;
+  let text='', stale=false;
+  if(!t||isNaN(t.getTime())){
+    text='No se pudo leer la fecha del stock. Confirmalo antes de vender.';
+    stale=true;
+  }else{
+    const f=new Intl.DateTimeFormat('es-AR',{timeZone:'America/Argentina/Buenos_Aires',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(t);
+    let hours=0;
+    for(let x=t.getTime(),now=Date.now();x<now&&hours<=40;x+=3600000){
+      if(new Date(x-3*3600000).getUTCDay()!==0)hours++;
+    }
+    stale=hours>40;
+    text=(stale?'⚠ STOCK DESACTUALIZADO · datos del ':'Stock al ')+f+' h'+(stale?'. Confirmalo antes de vender.':'');
+  }
+  ['date-stock','date-outlet'].forEach(function(id){
+    const el=document.getElementById(id);
+    el.textContent=text;
+    el.classList.toggle('stale',stale);
+  });
+}
+
 var _v='?v='+Date.now();
 Promise.all([
   fetch('stock.json'+_v).then(function(r){if(!r.ok)throw new Error('stock HTTP '+r.status);return r.json();}),
   fetch('imagenes.json'+_v).then(function(r){return r.ok?r.json():{};}).catch(function(){return {};}),
-  fetch('fichas.json'+_v).then(function(r){return r.ok?r.json():{};}).catch(function(){return {};})
+  fetch('fichas.json'+_v).then(function(r){return r.ok?r.json():{};}).catch(function(){return {};}),
+  fetch('fecha.json'+_v).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;})
 ]).then(function(results){
   DB=results[0];
   IMGS=results[1];
   FICHAS=results[2]||{};
   document.getElementById('loading-overlay').style.display='none';
-  const now=new Date();
-  document.getElementById("ts").textContent="Datos al "+now.toLocaleDateString("es-AR")+" "+now.toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"});
+  buildIndex();
+  showDataDate(results[3]);
+  setInterval(function(){showDataDate(results[3]);},3600000);
   if(document.getElementById('view-outlet').classList.contains('active'))renderOutlet();
 }).catch(function(e){
   var ov=document.getElementById('loading-overlay');
